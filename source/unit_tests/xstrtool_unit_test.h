@@ -338,18 +338,30 @@ namespace xstrtool::unit_test
         // ASCII-compatible UTF-8
         std::string utf8 = "hello";
         std::wstring utf16 = UTF8ToUTF16(utf8);
+        std::u32string utf32 = UTF8ToUTF32(utf8);
         assert(UTF16ToUTF8(utf16) == utf8);
         assert(utf16 == L"hello");
+        assert(UTF32ToUTF8(utf32) == utf8);
+        assert(UTF16ToUTF32(utf16) == UTF8ToUTF32(utf8));
+        assert(utf32 == U"hello");
 
         // Non-ASCII UTF-8 using hex escapes for Japanese greeting (5 chars)
         utf8 = "\xe3\x81\x93\xe3\x82\x93\xe3\x81\xab\xe3\x81\xa1\xe3\x81\xaf";
         utf16 = UTF8ToUTF16(utf8);
+        utf32 = UTF8ToUTF32(utf8);
         assert(UTF16ToUTF8(utf16) == utf8);
         assert(utf16.size() == 5); // 5 characters
+        assert(UTF32ToUTF8(utf32) == utf8);
+        assert(UTF16ToUTF32(utf16) == UTF8ToUTF32(utf8));
+        assert(utf32.size() == 5); // 5 codepoints
 
         // Empty strings
         assert(UTF8ToUTF16("") == L"");
         assert(UTF16ToUTF8(L"") == "");
+        assert(UTF8ToUTF32("") == U"");
+        assert(UTF32ToUTF8(U"") == "");
+        assert(UTF16ToUTF32(L"") == U"");
+        assert(UTF32ToUTF16(U"") == L"");
     }
 
     void TestLocale()

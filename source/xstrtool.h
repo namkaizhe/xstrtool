@@ -925,6 +925,26 @@ namespace xstrtool
     // @return UTF-8 string.
     std::string UTF16ToUTF8(const std::wstring_view Utf16) noexcept;
 
+    // Converts UTF-8 string to UTF-32 (u32string, 4 bytes per character).
+    // @param Utf8 UTF-8 string view.
+    // @return UTF-32 u32string.
+    std::u32string UTF8ToUTF32(const std::string_view Utf8) noexcept;
+
+    // Converts UTF-8 string to UTF-32 (u32string, 4 bytes per character).
+    // @param Utf8 UTF-8 string view.
+    // @return UTF-32 u32string.
+    std::u32string UTF16ToUTF32(const std::wstring_view Utf16) noexcept;
+
+    // Converts UTF-8 string to UTF-32 (u32string, 4 bytes per character).
+    // @param Utf8 UTF-8 string view.
+    // @return UTF-32 u32string.
+    std::wstring UTF32ToUTF16(const std::u32string_view Utf32) noexcept;
+    
+    // Converts UTF-8 string to UTF-32 (u32string, 4 bytes per character).
+    // @param Utf8 UTF-8 string view.
+    // @return UTF-32 u32string.
+    std::string UTF32ToUTF8(const std::u32string_view Utf8) noexcept;
+
     // Creates a lowercase copy of the wide string_view using locale.
     // @param InputView Input wide string view.
     // @param Loc Locale for case conversion (default system locale).

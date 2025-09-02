@@ -621,7 +621,7 @@ namespace xstrtool
                 if (Mask != 0xFFFF)
                 {
 
-                #ifdef _MSC_VER
+#ifdef _MSC_VER
                     unsigned long Index;
                     if (_BitScanForward(&Index, ~static_cast<unsigned long>(Mask)))
                     {
@@ -631,9 +631,9 @@ namespace xstrtool
                     {
                         i = Len; // No non-whitespace found
                     }
-                #else
+#else
                     i += __builtin_ctz(~Mask);
-                #endif
+#endif
 
                     return InputView.substr(i);
                 }
@@ -688,7 +688,7 @@ namespace xstrtool
                 int Mask = _mm_movemask_epi8(Eq);
                 if (Mask != 0xFFFF)
                 {
-                #ifdef _MSC_VER
+#ifdef _MSC_VER
                     unsigned long Index;
                     if (_BitScanReverse(&Index, ~static_cast<unsigned long>(Mask)))
                     {
@@ -698,9 +698,9 @@ namespace xstrtool
                     {
                         i = 0; // No non-whitespace found
                     }
-                #else
+#else
                     i -= 16 - __builtin_clz(~Mask) / 8;
-                #endif
+#endif
 
                     return InputView.substr(0, i);
                 }
@@ -839,7 +839,7 @@ namespace xstrtool
                 int Mask = _mm_movemask_epi8(Eq);
                 while (Mask)
                 {
-                #ifdef _MSC_VER
+#ifdef _MSC_VER
                     unsigned long Bit;
                     if (_BitScanForward(&Bit, static_cast<unsigned long>(Mask)))
                     {
@@ -851,12 +851,12 @@ namespace xstrtool
                     {
                         break; // No more delimiters in this block
                     }
-                #else
+#else
                     int Bit = __builtin_ctz(Mask);
                     Result.push_back(InputView.substr(Start, i + Bit - Start));
                     Start = i + Bit + 1;
                     Mask ^= (1 << Bit);
-                #endif
+#endif
                 }
             }
             for (std::size_t i = Len / 16 * 16; i < Len; ++i)
@@ -1293,13 +1293,13 @@ namespace xstrtool
     //--------------------------------------------------------------------------------
     std::string FormatTime(const std::chrono::system_clock::time_point Tp, const std::string_view Fmt) noexcept
     {
-        try 
+        try
         {
             std::string ChronoFmt = "{:" + std::string(Fmt) + "}";
             const auto flooredTp = std::chrono::floor<std::chrono::seconds>(Tp); // Store as lvalue
             return std::vformat(ChronoFmt, std::make_format_args(flooredTp));
         }
-        catch (...) 
+        catch (...)
         {
             return std::string();
         }
@@ -1646,35 +1646,35 @@ namespace xstrtool
         // Manual UTF-8 to UTF-16 conversion for non-MSVC
         std::wstring result;
         result.reserve(Utf8.size());
-        for (size_t i = 0; i < Utf8.size();) 
+        for (size_t i = 0; i < Utf8.size();)
         {
             uint32_t codepoint = 0;
-            if ((Utf8[i] & 0x80) == 0) 
+            if ((Utf8[i] & 0x80) == 0)
             { // 1-byte (ASCII)
                 codepoint = static_cast<unsigned char>(Utf8[i++]);
             }
-            else if ((Utf8[i] & 0xE0) == 0xC0 && i + 1 < Utf8.size()) 
+            else if ((Utf8[i] & 0xE0) == 0xC0 && i + 1 < Utf8.size())
             { // 2-byte
                 codepoint = ((Utf8[i++] & 0x1F) << 6) | (Utf8[i++] & 0x3F);
             }
-            else if ((Utf8[i] & 0xF0) == 0xE0 && i + 2 < Utf8.size()) 
+            else if ((Utf8[i] & 0xF0) == 0xE0 && i + 2 < Utf8.size())
             { // 3-byte
                 codepoint = ((Utf8[i++] & 0x0F) << 12) | ((Utf8[i++] & 0x3F) << 6) | (Utf8[i++] & 0x3F);
             }
-            else if ((Utf8[i] & 0xF8) == 0xF0 && i + 3 < Utf8.size()) 
+            else if ((Utf8[i] & 0xF8) == 0xF0 && i + 3 < Utf8.size())
             { // 4-byte
                 codepoint = ((Utf8[i++] & 0x07) << 18) | ((Utf8[i++] & 0x3F) << 12) | ((Utf8[i++] & 0x3F) << 6) | (Utf8[i++] & 0x3F);
             }
-            else 
+            else
             {
                 ++i; // Skip invalid byte
                 continue;
             }
-            if (codepoint <= 0xFFFF) 
+            if (codepoint <= 0xFFFF)
             {
                 result.push_back(static_cast<wchar_t>(codepoint));
             }
-            else 
+            else
             {
                 // Surrogate pair for codepoints > 0xFFFF
                 codepoint -= 0x10000;
@@ -1691,42 +1691,162 @@ namespace xstrtool
         // Manual UTF-16 to UTF-8 conversion for non-MSVC
         std::string result;
         result.reserve(Utf16.size() * 2);
-        for (size_t i = 0; i < Utf16.size();) 
+        for (size_t i = 0; i < Utf16.size();)
         {
             uint32_t codepoint = Utf16[i++];
-            if (codepoint >= 0xD800 && codepoint <= 0xDBFF && i < Utf16.size()) 
+            if (codepoint >= 0xD800 && codepoint <= 0xDBFF && i < Utf16.size())
             { // Surrogate pair
                 uint32_t low = Utf16[i++];
-                if (low >= 0xDC00 && low <= 0xDFFF) 
+                if (low >= 0xDC00 && low <= 0xDFFF)
                 {
                     codepoint = 0x10000 + ((codepoint & 0x3FF) << 10) + (low & 0x3FF);
                 }
-                else 
+                else
                 {
                     continue; // Invalid surrogate pair
                 }
             }
-            if (codepoint <= 0x7F) 
+            if (codepoint <= 0x7F)
             { // 1-byte
                 result.push_back(static_cast<char>(codepoint));
             }
-            else if (codepoint <= 0x7FF) 
+            else if (codepoint <= 0x7FF)
             { // 2-byte
                 result.push_back(static_cast<char>(0xC0 | (codepoint >> 6)));
                 result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
             }
-            else if (codepoint <= 0xFFFF) 
+            else if (codepoint <= 0xFFFF)
             { // 3-byte
                 result.push_back(static_cast<char>(0xE0 | (codepoint >> 12)));
                 result.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
                 result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
             }
-            else if (codepoint <= 0x10FFFF) 
+            else if (codepoint <= 0x10FFFF)
             { // 4-byte
                 result.push_back(static_cast<char>(0xF0 | (codepoint >> 18)));
                 result.push_back(static_cast<char>(0x80 | ((codepoint >> 12) & 0x3F)));
                 result.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
                 result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+            }
+        }
+        return result;
+    }
+
+    //--------------------------------------------------------------------------------
+    std::u32string UTF8ToUTF32(const std::string_view Utf8) noexcept
+    {
+        // Converts UTF-8 to UTF-32
+        std::u32string result;
+        result.reserve(Utf8.size()); // assume worst case: all UTF-8 bytes are ASCII
+
+        for (size_t i = 0; i < Utf8.size();)
+        {
+            uint32_t codepoint = 0;
+            if ((Utf8[i] & 0x80) == 0)
+            { // 1-byte (ASCII)
+                codepoint = static_cast<unsigned char>(Utf8[i++]);
+            }
+            else if ((Utf8[i] & 0xE0) == 0xC0 && i + 1 < Utf8.size())
+            { // 2-byte
+                codepoint = ((Utf8[i++] & 0x1F) << 6) | (Utf8[i++] & 0x3F);
+            }
+            else if ((Utf8[i] & 0xF0) == 0xE0 && i + 2 < Utf8.size())
+            { // 3-byte
+                codepoint = ((Utf8[i++] & 0x0F) << 12) | ((Utf8[i++] & 0x3F) << 6) | (Utf8[i++] & 0x3F);
+            }
+            else if ((Utf8[i] & 0xF8) == 0xF0 && i + 3 < Utf8.size())
+            { // 4-byte
+                codepoint = ((Utf8[i++] & 0x07) << 18) | ((Utf8[i++] & 0x3F) << 12) | ((Utf8[i++] & 0x3F) << 6) | (Utf8[i++] & 0x3F);
+            }
+            else
+            {
+                ++i; // Skip invalid byte
+                continue;
+            }
+            result.push_back(codepoint);
+        }
+        return result;
+    }
+
+    //--------------------------------------------------------------------------------
+    std::u32string UTF16ToUTF32(const std::wstring_view Utf16) noexcept
+    {
+        std::u32string result;
+        result.reserve(Utf16.size()); // assume worst case: all UTF-16 bytes are in the BMP
+
+        for (size_t i = 0; i < Utf16.size();)
+        {
+            uint32_t codepoint = Utf16[i++];
+            if (codepoint >= 0xD800 && codepoint <= 0xDBFF && i < Utf16.size())
+            { // Surrogate pair
+                uint32_t low = Utf16[i++];
+                if (low >= 0xDC00 && low <= 0xDFFF)
+                {
+                    codepoint = 0x10000 + ((codepoint & 0x3FF) << 10) + (low & 0x3FF);
+                }
+                else
+                {
+                    continue; // Invalid surrogate pair
+                }
+            }
+            result.push_back(codepoint);
+        }
+        return result;
+    }
+
+    //--------------------------------------------------------------------------------
+    std::string UTF32ToUTF8(const std::u32string_view Utf32) noexcept
+    {
+        std::string result;
+        result.reserve(Utf32.size() * 3); // assume average codepoint is in the BMP?
+
+        for (size_t i = 0; i < Utf32.size();)
+        {
+            const uint32_t& codepoint = Utf32[i++];
+            if (codepoint <= 0x7F)
+            { // 1-byte
+                result.push_back(static_cast<char>(codepoint));
+            }
+            else if (codepoint <= 0x7FF)
+            { // 2-byte
+                result.push_back(static_cast<char>(0xC0 | (codepoint >> 6)));
+                result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+            }
+            else if (codepoint <= 0xFFFF)
+            { // 3-byte
+                result.push_back(static_cast<char>(0xE0 | (codepoint >> 12)));
+                result.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+                result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+            }
+            else if (codepoint <= 0x10FFFF)
+            { // 4-byte
+                result.push_back(static_cast<char>(0xF0 | (codepoint >> 18)));
+                result.push_back(static_cast<char>(0x80 | ((codepoint >> 12) & 0x3F)));
+                result.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+                result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+            }
+        }
+        return result;
+    }
+
+    //--------------------------------------------------------------------------------
+    std::wstring UTF32ToUTF16(const std::u32string_view Utf32) noexcept
+    {
+        std::wstring result;
+        result.reserve(Utf32.size() + Utf32.size() / 4); // assume at most 25% of characters are astral
+
+        for (size_t i = 0; i < Utf32.size();)
+        {
+            const uint32_t& codepoint = result[i];
+            if (codepoint <= 0xFFFF)
+            {
+                result.push_back(static_cast<wchar_t>(codepoint));
+            }
+            else
+            {
+                // Surrogate pair for codepoints > 0xFFFF
+                result.push_back(static_cast<wchar_t>(0xD800 | ((codepoint - 0x10000) >> 10)));
+                result.push_back(static_cast<wchar_t>(0xDC00 | (codepoint & 0x3FF)));
             }
         }
         return result;
